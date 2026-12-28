@@ -1,0 +1,14 @@
+{
+  "name": "reserve-counts-api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "check": "node --env-file-if-exists=.dev.vars check.mjs",
+    "seed": "node --env-file-if-exists=.dev.vars seed.mjs",
+    "measure": "node measure.mjs"
+  },
+  "devDependencies": {"wrangler": "4.177.0"},
+  "engines": {"node": ">=24"}
+}

@@ -1,0 +1,30 @@
+
+> check
+> node --env-file-if-exists=.dev.vars check.mjs http://127.0.0.1:8877 --write
+
+OK GET /api/counts?species=Козуля+європейська&method=маршрутний → 200 cache=max-age=60 read=20 items=20 next_offset=20
+OK GET /api/counts?species=Козуля+європейська&method=маршрутний&offset=20 → 200 cache=max-age=60 read=24 items=3 next_offset=null
+OK GET /api/counts?species=Козуля+європейська&method=маршрутний&pagination=cursor → 200 cache=max-age=60 read=20 items=20 next_cursor=2026-01-04:4
+OK GET /api/counts?species=Козуля+європейська&method=маршрутний&pagination=cursor&cursor=2026-01-04%3A4 → 200 cache=max-age=60 read=5 items=3 next_cursor=null
+OK GET /api/counts/stats?species=Козуля+європейська&year=2026 → 200 cache=max-age=60 read=- {"species":"Козуля європейська","year":2026,"count":23,"avg_density":1.2826086956521738,"unit":"особин/га"}
+OK GET /api/counts/stats?species=Козуля+європейська&year=1901 → 200 cache=max-age=60 read=- {"species":"Козуля європейська","year":1901,"count":0,"avg_density":null,"unit":"особин/га"}
+OK GET /api/counts/25 → 200 cache=max-age=60 read=- {"id":25,"species":"Козуля європейська","counted_on":"2026-01-25","individuals":34,"area_ha":30,"method":"маршрутний","juveniles":6}
+OK GET /api/counts/25/sightings → 200 cache=max-age=60 read=- items=3
+OK GET /api/counts/25/sightings?min_lat=47.5&max_lat=48.5 → 200 cache=max-age=60 read=- items=1
+OK POST /api/counts → 401 cache=no-store read=- {"error":"Потрібен токен"}
+OK POST /api/counts/25/sightings → 401 cache=no-store read=- {"error":"Потрібен токен"}
+OK POST /api/counts → 401 cache=no-store read=- {"error":"Потрібен токен"}
+OK GET /api/counts/999999999 → 404 cache=no-store read=- {"error":"Маршрут або запис не знайдено"}
+OK GET /api/counts/999999999/sightings → 404 cache=no-store read=- {"error":"Облік не знайдено"}
+OK GET /api/counts?limit=2 → 400 cache=no-store read=- {"error":"species: потрібен непорожній рядок до 150 символів"}
+OK GET /api/counts?species=Козуля+європейська&method=маршрутний&limit=101 → 400 cache=no-store read=- {"error":"limit: недопустимий тип або значення (межі 1–100)"}
+OK GET /api/counts?species=Козуля+європейська&method=маршрутний&pagination=cursor&cursor=invalid → 400 cache=no-store read=- {"error":"cursor: очікується YYYY-MM-DD:id"}
+OK GET /api/counts/stats?species=Козуля+європейська&year=202X → 400 cache=no-store read=- {"error":"year: очікується чотиризначний рік 0001–9998"}
+OK GET /api/counts/25/sightings?min_lat=52&max_lat=48 → 400 cache=no-store read=- {"error":"min_lat не може бути більшим за max_lat"}
+OK DELETE /api/counts/25 → 405 cache=no-store read=- {"error":"Метод не підтримується"}
+OK POST /api/counts → 400 cache=no-store read=- {"error":"individuals: недопустимий тип або значення (межі 0–100000)"}
+OK POST /api/counts → 400 cache=no-store read=- {"error":"counted_on: очікується дата YYYY-MM-DD"}
+OK POST /api/counts/25/sightings → 400 cache=no-store read=- {"error":"lat: недопустимий тип або значення (межі 44–53)"}
+OK POST /api/counts → 201 cache=no-store read=- {"id":26,"species":"Тестовий вид","counted_on":"2026-12-01","individuals":10,"area_ha":5,"method":"маршрутний","juveniles":2}
+OK POST /api/counts/26/sightings → 201 cache=no-store read=- {"id":76,"count_id":26,"at":"2026-12-01T09:00:00.000Z","lat":48,"lon":30}
+Усі виконані перевірки успішні: 25

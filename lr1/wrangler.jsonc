@@ -1,0 +1,12 @@
+{
+  "name": "reserve-counts-v22",
+  "main": "src/index.js",
+  "compatibility_date": "2026-10-06",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "reserve-counts-v22-db",
+      "database_id": "cc83f687-91eb-4b92-972e-51159d639d0b"
+    }
+  ]
+}

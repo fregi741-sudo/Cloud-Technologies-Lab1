@@ -1,0 +1,6 @@
+HTTP/1.1 200 OK
+Content-Length: 158
+Content-Type: application/json
+Cache-Control: max-age=60
+
+{"id":1,"species":"Козуля європейська","counted_on":"2026-01-01","individuals":10,"area_ha":10,"method":"маршрутний","juveniles":2}
