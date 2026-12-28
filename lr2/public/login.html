@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Вхід — облік тварин у заповіднику</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, sans-serif; margin: 0; color: #253b33; background: #f1f4f1; }
+    main { max-width: 740px; margin: 2rem auto; padding: 1.75rem; background: white; border: 1px solid #dae2d9; border-radius: 14px; }
+    h1 { margin-top: 0; font-size: 1.65rem; }
+    h2 { font-size: 1.15rem; margin: 1.5rem 0 .65rem; }
+    label { display: block; margin: .65rem 0 .25rem; }
+    input, textarea { width: 100%; font: inherit; padding: .65rem; border: 1px solid #aabbb1; border-radius: 6px; }
+    textarea, #path, pre { font-family: monospace; overflow-wrap: anywhere; }
+    button { padding: .65rem 1rem; margin: .5rem .25rem .15rem 0; border: 0; border-radius: 6px; background: #285a42; color: white; cursor: pointer; font: inherit; }
+    button.secondary { color: #285a42; background: #e8efe9; }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    pre { white-space: pre-wrap; background: #f1f4f1; padding: 1rem; min-height: 3rem; }
+    .note { font-size: .9rem; color: #59655f; }
+    [hidden] { display: none !important; }
+    @media (max-width: 780px) { main { margin: 1rem; padding: 1.15rem; } }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Облік тварин у заповіднику</h1>
+    <section id="signed-out">
+      <h2>Вхід до API</h2>
+      <button id="signin">Увійти через Google</button>
+      <form id="email-form">
+        <label for="login-email">Електронна пошта</label>
+        <input id="login-email" type="email" autocomplete="username" required>
+        <label for="password">Пароль</label>
+        <input id="password" type="password" autocomplete="current-password" required>
+        <button type="submit">Увійти</button>
+        <button id="register" type="button" class="secondary">Створити обліковий запис</button>
+      </form>
+    </section>
+    <section id="signed-in" hidden>
+      <h2>Поточний користувач</h2>
+      <p>UID: <b id="uid">—</b></p>
+      <p>Email: <b id="email">—</b></p>
+      <button id="signout" class="secondary">Вийти</button>
+      <h2>Токен ідентичності</h2>
+      <p class="note">Лише для демонстрації: скопіюйте токен у PowerShell. Не додавайте його до Git, звіту або скриншотів.</p>
+      <button id="copy">Копіювати ID token</button>
+      <button id="reveal" class="secondary">Показати токен</button>
+      <textarea id="token" rows="6" readonly hidden></textarea>
+      <h2>Перевірка GET-запиту</h2>
+      <label for="path">Маршрут цього API</label>
+      <input id="path" value="/api/counts?species=Козуля європейська&amp;method=маршрутний">
+      <button id="call">Викликати API</button>
+    </section>
+    <pre id="out" role="status" aria-live="polite">Увійдіть, щоб отримати доступ до даних.</pre>
+  </main>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, onIdTokenChanged, signInWithPopup,
+      signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut }
+      from "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
+
+    // Веб-конфігурація з Firebase; ці три значення не є секретами.
+    const firebaseConfig = {
+  "apiKey": "AIzaSyACQZ6gTDot8jgO8eO_Uuu8XTm2D2hYLAM",
+  "authDomain": "reserve-counts-v22.firebaseapp.com",
+  "projectId": "reserve-counts-v22"
+};
+
+    const $ = (id) => document.getElementById(id);
+    const showError = (e) => { $("out").textContent = e.message; };
+    if (firebaseConfig.apiKey === "your-web-api-key") {
+      $("out").textContent = "Спершу налаштуйте Firebase (див. README.md).";
+      for (const button of document.querySelectorAll("button")) button.disabled = true;
+    } else {
+      const auth = getAuth(initializeApp(firebaseConfig));
+      $("signin").onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(showError);
+      $("email-form").onsubmit = (e) => {
+        e.preventDefault();
+        signInWithEmailAndPassword(auth, $("login-email").value, $("password").value).catch(showError);
+      };
+      $("register").onclick = () =>
+        createUserWithEmailAndPassword(auth, $("login-email").value, $("password").value).catch(showError);
+      $("signout").onclick = () => signOut(auth).catch(showError);
+      $("copy").onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(await auth.currentUser.getIdToken());
+          $("out").textContent = "ID token скопійовано.";
+        } catch (e) { showError(e); }
+      };
+      $("reveal").onclick = async () => {
+        try {
+          $("token").value = await auth.currentUser.getIdToken();
+          $("token").hidden = !$("token").hidden;
+          $("reveal").textContent = $("token").hidden ? "Показати токен" : "Приховати токен";
+        } catch (e) { showError(e); }
+      };
+      onIdTokenChanged(auth, async (user) => {
+        $("signed-out").hidden = !!user;
+        $("signed-in").hidden = !user;
+        $("uid").textContent = user?.uid ?? "—";
+        $("email").textContent = user?.email ?? "—";
+        $("password").value = "";
+        $("token").value = "";
+        $("token").hidden = true;
+        $("reveal").textContent = "Показати токен";
+        $("out").textContent = user ? "Ви увійшли. Можна викликати API." : "Увійдіть, щоб отримати доступ до даних.";
+      });
+      $("call").onclick = async () => {
+        try {
+          const url = new URL($("path").value, location.origin);
+          // Не надсилаємо токен на сторонні сайти.
+          if (url.origin !== location.origin || !url.pathname.startsWith("/api/"))
+            throw new Error("Вкажіть маршрут /api/ цього сайту.");
+          const r = await fetch(url, {
+            headers: { authorization: `Bearer ${await auth.currentUser.getIdToken()}` },
+            cache: "no-store", redirect: "error"
+          });
+          $("out").textContent = `${r.status} cache-control: ${r.headers.get("cache-control")}\n${await r.text()}`;
+        } catch (e) { showError(e); }
+      };
+    }
+  </script>
+</body>
+</html>

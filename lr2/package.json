@@ -1,0 +1,18 @@
+{
+  "name": "reserve-counts-api-lr2",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "check2": "node check2.mjs",
+    "seed": "node seed.mjs",
+    "req": "node req.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "4.177.0"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

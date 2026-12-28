@@ -1,0 +1,29 @@
+uid модератора mod@example.com: mock-mod
+Додати в roles: npx wrangler d1 execute reserve-counts-v22-db --local --command "INSERT OR REPLACE INTO roles (uid, role) VALUES ('mock-mod', 'moderator')"
+
+✔ без токена: GET /api/counts?… → 401
+✔ без токена: POST /api/counts → 401
+✔ не JWT: POST /api/counts → 401
+✔ підроблений токен: POST /api/counts → 401
+✔ alice створює: POST /api/counts → 201
+✔ alice з owner_uid bob: POST /api/counts → 403
+✔ bob створює: POST /api/counts → 201
+✔ alice читає свій: GET /api/counts/:alice → 200
+✔ bob читає чужий: GET /api/counts/:alice → 403
+✔ alice: список: GET /api/counts?… → 200
+✔ alice: статистика лише своїх: GET /api/counts/stats?… → 200
+✔ bob: статистика лише своїх: GET /api/counts/stats?… → 200
+✔ alice додає дочірній: POST /api/counts/:alice/sightings → 201
+✔ bob додає чужому: POST /api/counts/:alice/sightings → 403
+✔ alice: дочірні свого: GET /api/counts/:alice/sightings → 200
+✔ bob: дочірні чужого: GET /api/counts/:alice/sightings → 403
+✔ alice: неіснуючий: GET /api/counts/999999 → 404
+✔ alice додає себе в roles: POST /api/roles → 404
+✔ mod читає чужий: GET /api/counts/:bob → 200
+✔ mod: список: GET /api/counts?… → 200
+✔ mod додає дочірній чужому: POST /api/counts/:bob/sightings → 201
+✔ alice: курсор лише своїх: GET /api/counts?pagination=cursor&… → 200
+✔ mod: статистика всіх: GET /api/counts/stats?… → 200
+✔ mod читає чужі дочірні: GET /api/counts/:alice/sightings → 200
+
+Пройшло 24 з 24
